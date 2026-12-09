@@ -1,0 +1,24 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install (lightweight)
+        # Skip the heavy ML deps on CI — they pull ~2GB. Install only what the
+        # tests here actually touch (chunker, ingest, generate helpers).
+        run: |
+          python -m pip install --upgrade pip
+          pip install pydantic typer rich tenacity pypdf pytest
+      - name: Test
+        run: pytest -q tests/test_chunker.py tests/test_ingest.py tests/test_generate.py
